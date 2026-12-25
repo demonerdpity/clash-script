@@ -15,26 +15,60 @@ function main(config) {
     ".bilibili.com",
     ".bilibili.tv",
     ".bilicdn1.com",
-    ".bilivideo.cn",
+    ".bilivideo.cn", 
     ".bilivideo.com",
     ".bilivideo.cc",
     ".hdslb.com",
     ".im9.com",
     ".muyuan.do",
-    ".anyrouter.top",
     ".icoe.pp.ua",
     ".elysiver.h-e.top",
     ".ark717.com",
     ".hlwy.org",
-    ".jojocode.com",
-    ".shuaiapi.com",
     ".4router.net",
     ".shu26.cfd",
     ".fastaitoken.com",
-    ".aihub.top",
-    ".xiaoheihe.cn"
+    ".xiaoheihe.cn",
+    ".steamcontent.com",
+    ".steamchina.com",
+    ".steamserver.net",
+    ".dl.steam.clngaa.com",
+    ".dl.steam.ksyna.com",
+    ".st.dl.bscstorage.net",
+    ".st.dl.eccdnx.com",
+    ".st.dl.pinyuncloud.com",
+    ".steamcontent.tnkjmec.com",
+    ".steampipe.akamaized.net",
+    ".steamcdn-a.akamaihd.net",
+    ".steampowered.com.8686c.com",
+    ".steamstatic.com.8686c.com",
+    ".xz.pphimalayanrt.com",
+    ".wmsjsteam.com",
+    ".csgo.wmsj.cn",
+    ".dota2.wmsj.cn"
   ];
-  const CUSTOM_PROXY_HOSTS = [];
+  const CUSTOM_PROXY_HOSTS = [
+    ".steamcommunity.com",
+    ".steamcommunity-a.akamaihd.net",
+    ".steampowered.com",
+    ".steamstatic.com",
+    ".steamstore-a.akamaihd.net",
+    ".steamuserimages-a.akamaihd.net",
+    ".steamusercontent.com",
+    ".steamusercontent-a.akamaihd.net",
+    ".steamvideo-a.akamaihd.net",
+    ".steambroadcast.akamaized.net",
+    ".steam-api.com",
+    ".steam-chat.com",
+    ".steamgames.com",
+    ".s.team",
+    ".valvesoftware.com",
+    ".copilot.microsoft.com",
+    ".onedrive.live.com",
+    ".onedrive.com",
+    ".1drv.ms",
+    ".1drv.com"
+  ];
 
   const ratioRegex = /(?:\[(\d+(?:\.\d+)?)\s*(?:x|X|×)\]|(\d+(?:\.\d+)?)\s*(?:x|X|×|倍)|(?:x|X|×|倍)\s*(\d+(?:\.\d+)?))/i;
   const blackListRegex = /(?<!集)群|邀请|返利|官方|网址|订阅|购买|续费|剩余|到期|过期|流量|备用|邮箱|客服|联系|工单|倒卖|防止|梯子|tg|发布|重置/i;
@@ -374,8 +408,14 @@ function main(config) {
     "DIRECT"
   ];
 
+  const primarySelectionNames = [
+    ...commonSelectionNames,
+    ...(minorSelectionNames.length > 0 ? [MINOR_GROUP_NAME] : []),
+    MANUAL_GROUP_NAME
+  ];
+
   const proxyGroups = [
-    { name: PRIMARY_GROUP_NAME, icon: `${ICON_BASE}Proxy.png`, type: "select", proxies: commonSelectionNames },
+    { name: PRIMARY_GROUP_NAME, icon: `${ICON_BASE}Proxy.png`, type: "select", proxies: primarySelectionNames },
     ...(minorSelectionNames.length > 0 ? [{ name: MINOR_GROUP_NAME, icon: `${ICON_BASE}Proxy.png`, type: "select", proxies: minorSelectionNames }] : []),
     ...orderedCommonRegionGroups,
     ...orderedMinorRegionGroups,
@@ -394,6 +434,7 @@ function main(config) {
   };
 
   const validTargets = new Set(["DIRECT", "REJECT", "REJECT-DROP", "PASS", ...proxyGroups.map(group => group.name), ...originalProxies.map(proxy => proxy.name)]);
+  const DIRECT_SOURCE_GROUP_REGEX = /bilibili|microsoft|apple|微软|苹果|国内|直连/i;
 
   const customRules = [
     ...buildCustomHostRules(CUSTOM_DIRECT_HOSTS, "DIRECT"),
@@ -403,7 +444,9 @@ function main(config) {
     .filter(rule => !rule.startsWith("MATCH,"))
     .map(rule => {
       const parts = rule.split(",");
-      if (parts.length >= 3 && !validTargets.has(parts[2].trim())) parts[2] = PRIMARY_GROUP_NAME;
+      if (parts.length >= 3 && !validTargets.has(parts[2].trim())) {
+        parts[2] = DIRECT_SOURCE_GROUP_REGEX.test(parts[2].trim()) ? "DIRECT" : PRIMARY_GROUP_NAME;
+      }
       return parts.join(",");
     });
 
