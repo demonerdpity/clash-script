@@ -13,7 +13,7 @@ function main(config) {
     ".biliapi.com",
     ".biliapi.net",
     ".bilibili.com",
-    ".bilibili.tv",
+    ".bilibili.tv", 
     ".bilicdn1.com",
     ".bilivideo.cn", 
     ".bilivideo.com",
@@ -45,7 +45,13 @@ function main(config) {
     ".xz.pphimalayanrt.com",
     ".wmsjsteam.com",
     ".csgo.wmsj.cn",
-    ".dota2.wmsj.cn"
+    ".dota2.wmsj.cn",
+    ".hajiminr.fun",
+    ".clioc.top",
+    ".123clouddisk.com",
+    ".fqnovel.com",
+    ".rains3.com",
+    ".npmmirror.com"
   ];
   const CUSTOM_PROXY_HOSTS = [
     ".steamcommunity.com",
